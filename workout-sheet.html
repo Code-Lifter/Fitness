@@ -53,8 +53,13 @@
         }
         .tip-btn:focus-visible, .guide-btn:focus-visible { outline: 2px solid #1e3a8a; outline-offset: 2px; }
 
-        /* "Add exercise" rows only exist in the phone layout */
-        .add-row { display: none; }
+        /* Deleted built-in rows stay in the page (they own saved IDs) but are hidden */
+        .plan-table .calc-row.row-removed { display: none; }
+        @media (min-width: 768px) {
+            .add-row td { text-align: left; padding: 0.375rem 0.5rem; }
+            .add-btn { padding: 0.25rem 0.75rem; border-radius: 0.375rem; color: #4338ca; font-weight: 600; }
+            .add-btn:hover { background: #eef2ff; }
+        }
 
         /* Mobile actions menu */
         #mobile-menu summary { list-style: none; }
@@ -154,7 +159,88 @@
             .plan-table tfoot td:empty { display: none; }
         }
 
+        /* ---------- Copy / paste rows ---------- */
+        .row-tools { display: inline-flex; gap: 0.25rem; }
+        .row-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; width: 1.75rem; height: 1.75rem; border-radius: 0.375rem; color: #64748b; background: #fff; border: 1px solid #e2e8f0; font-size: 0.75rem; font-weight: 600; }
+        .row-tools button:hover { color: #4338ca; background: #eef2ff; }
+        .row-tools button:focus-visible { outline: 2px solid #4f46e5; outline-offset: 1px; }
+        .row-tools .paste-row { color: #4338ca; border-color: #a5b4fc; background: #eef2ff; }
+        .row-tools button[hidden], .paste-new[hidden] { display: none; }
+        .row-tools .delete-row:hover { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+        .row-tools span { display: none; }
+        .plan-table td:first-child:has(.row-tools) { position: relative; }
+        .plan-table td > .row-tools { position: absolute; right: 0.375rem; top: 50%; transform: translateY(-50%); }
+        @media screen and (min-width: 768px) {
+            .plan-table td:first-child:has(.row-tools) input { padding-right: 4.5rem; }
+            .plan-table td:first-child:has(.paste-row:not([hidden])) input { padding-right: 6.5rem; }
+        }
+        .is-copied { outline: 2px dashed #6366f1; outline-offset: -2px; }
+        @media screen and (max-width: 767px) {
+            .plan-table .calc-row td:first-child:has(.row-tools)::before { line-height: 2.5rem; }
+            .plan-table td > .row-tools { right: 0; top: 0; transform: none; }
+            .row-tools button { width: auto; height: 2.5rem; min-width: 2.5rem; padding: 0 0.5rem; }
+            .row-tools span { display: inline; }
+            .paste-new { margin-top: 0.5rem; }
+        }
+        @media print { .is-copied { outline: none; } }
+
+        /* ---------- Section colours: yellow / blue / green ---------- */
+        #sec-warmup       { --row: #fef9c3; --row-hover: #fef3a0; --head: #fde68a; --line: #e5c65a; --ink: #78350f; }
+        #sec-conditioning { --row: #dbeafe; --row-hover: #cfe2fe; --head: #bfdbfe; --line: #93b8ea; --ink: #1e3a8a; }
+        #sec-cooldown     { --row: #dcfce7; --row-hover: #cdf7dc; --head: #bbf7d0; --line: #86cfa2; --ink: #14532d; }
+        section:is(#sec-warmup, #sec-conditioning, #sec-cooldown) {
+            .calc-row, .add-row { background: var(--row) !important; }
+            .calc-row:hover { background: var(--row-hover) !important; }
+            .cardio-card, .cardio-card:hover { background: var(--row) !important; border-color: var(--line); }
+            thead th, .plan-table tbody > tr:not(.calc-row, .add-row) td { background: var(--head); color: var(--ink); }
+            tfoot tr { background: var(--head) !important; }
+            th, td { border-color: var(--line); }
+            td.output-time { background: var(--head) !important; color: var(--ink); }
+            .output-time, tfoot td, .cardio-head h3, .cardio-head span { color: var(--ink); }
+            input::placeholder { color: #64748b; }
+            .table-scroll { --tw-ring-color: var(--line); }
+            @media screen and (max-width: 767px) {
+                .calc-row { border-color: var(--line) !important; }
+                .calc-row td::before { color: var(--ink) !important; }
+                .add-row { background: none !important; }
+                .add-btn { border-color: var(--line); color: var(--ink); }
+            }
+        }
+
+        /* ---------- Session player ---------- */
+        .calc-row { scroll-margin: 8rem 0 14rem; }
+        .calc-row.is-done { opacity: 0.5; }
+        .calc-row.is-now { outline: 3px solid #dc2626; outline-offset: -3px; }
+        body.in-session { padding-bottom: 15rem !important; }
+        body.in-session #toast { bottom: calc(15rem + env(safe-area-inset-bottom)) !important; }
+        #player { position: fixed; inset: auto 0 0 0; z-index: 45; background: #0f172a; color: #fff; border-top: 5px solid var(--sec, #475569); padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgb(0 0 0 / 0.3); }
+        #player[hidden] { display: none; }
+        #player .inner { max-width: 70rem; margin: 0 auto; }
+        #pl-track { position: relative; display: flex; gap: 2px; height: 1rem; margin: 0.5rem 0; }
+        #pl-track i { flex: 1 1 0; min-width: 2px; border-radius: 3px; cursor: pointer; opacity: 0.85; }
+        #pl-mark { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px #0f172a; pointer-events: none; }
+        .pl-btn { min-width: 2.75rem; height: 2.75rem; padding: 0 0.75rem; border-radius: 0.6rem; background: #1e293b; border: 1px solid #475569; font-weight: 700; font-size: 0.875rem; }
+        @media (max-width: 479px) { #player .pl-btn { padding: 0 0.5rem; font-size: 0.75rem; min-width: 2.5rem; } #player .flex.gap-2 { gap: 0.3rem; } }
+        .pl-btn:hover { background: #334155; }
+        .pl-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+        /* ---------- Cardio cards (time based, no sets/reps) ---------- */
+        .cardio-card { background: #fff; border: 1px solid #cbd5e1; border-radius: 0.5rem; padding: 0.75rem; margin-bottom: 0.75rem; }
+        .cardio-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+        .cardio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+        .cardio-field { display: block; min-width: 0; }
+        .cardio-field[hidden] { display: none; }
+        .cardio-field.wide { grid-column: span 2; }
+        .cardio-field > span { display: block; margin-bottom: 0.2rem; font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: #475569; }
+        .cardio-field input { width: 100%; min-height: 2.5rem; padding: 0.4rem 0.625rem; border: 1px solid #cbd5e1; border-radius: 0.5rem; background: #fff; outline: none; font-size: 0.875rem; }
+        .cardio-field input:focus { border-color: #6366f1; box-shadow: 0 0 0 2px #c7d2fe; }
+        @media screen and (max-width: 767px) {
+            .cardio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cardio-field input { min-height: 2.75rem; }
+        }
+
         @media print {
+            .cardio-card { break-inside: avoid; border-color: #374151; }
             @page { margin: 10mm; }
             .no-print { display: none !important; }
             body { background: white !important; padding: 0 !important; }
@@ -214,6 +300,7 @@
 
         <div class="mb-3 md:mb-5">
             <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Exercise Session Plan</h1>
+            <button type="button" id="start-session" onclick="startSession()" class="no-print mt-2 w-full sm:w-auto px-5 min-h-[2.75rem] rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold">&#9654;&#xFE0E; Start session</button>
             <p id="save-status" class="md:hidden text-xs text-slate-500 mt-1" aria-live="polite">Changes save automatically</p>
         </div>
 
@@ -262,10 +349,10 @@
                 <button type="button" class="guide-btn no-print md:hidden inline-flex items-center gap-1 px-3 py-2 -my-1 rounded-full text-xs font-semibold bg-white text-indigo-700 ring-1 ring-indigo-200" data-guide="intensityDetail">ⓘ Guide</button>
             </div>
             <div class="table-scroll overflow-x-auto rounded-lg ring-1 ring-slate-300">
-                <table class="plan-table w-full min-w-[56rem] text-center text-sm">
+                <table class="plan-table w-full min-w-[62rem] text-center text-sm">
                     <thead>
                         <tr>
-                            <th rowspan="2" class="p-2 w-56 text-left">Exercise</th>
+                            <th rowspan="2" class="p-2 w-72 text-left">Exercise</th>
                             <th colspan="2" class="p-2">Volume</th>
                             <th rowspan="2" class="p-2 w-32">Tempo<button type="button" class="tip-btn no-print" data-tip="tempo" aria-label="Tempo guide">i</button></th>
                             <th rowspan="2" class="p-2 w-28">Rest (sec)<button type="button" class="tip-btn no-print" data-tip="rest" aria-label="Rest guide">i</button></th>
@@ -290,10 +377,10 @@
                 <button type="button" class="guide-btn no-print md:hidden inline-flex items-center gap-1 px-3 py-2 -my-1 rounded-full text-xs font-semibold bg-white text-indigo-700 ring-1 ring-indigo-200" data-guide="intensity">ⓘ Guide</button>
             </div>
             <div class="table-scroll overflow-x-auto rounded-lg ring-1 ring-slate-300">
-                <table class="plan-table w-full min-w-[56rem] text-center text-sm">
+                <table class="plan-table w-full min-w-[62rem] text-center text-sm">
                     <thead>
                         <tr>
-                            <th rowspan="2" class="p-2 w-56 text-left">Exercise</th>
+                            <th rowspan="2" class="p-2 w-72 text-left">Exercise</th>
                             <th colspan="2" class="p-2">Volume</th>
                             <th rowspan="2" class="p-2 w-32">Tempo<button type="button" class="tip-btn no-print" data-tip="tempo" aria-label="Tempo guide">i</button></th>
                             <th rowspan="2" class="p-2 w-24 text-blue-700">Time<br><span class="font-normal text-xs">auto</span></th>
@@ -318,10 +405,10 @@
                 <button type="button" class="guide-btn no-print md:hidden inline-flex items-center gap-1 px-3 py-2 -my-1 rounded-full text-xs font-semibold bg-white text-indigo-700 ring-1 ring-indigo-200" data-guide="intensity">ⓘ Guide</button>
             </div>
             <div class="table-scroll overflow-x-auto rounded-lg ring-1 ring-slate-300">
-                <table class="plan-table w-full min-w-[56rem] text-center text-sm">
+                <table class="plan-table w-full min-w-[62rem] text-center text-sm">
                     <thead>
                         <tr>
-                            <th rowspan="2" class="p-2 w-56 text-left">Exercise</th>
+                            <th rowspan="2" class="p-2 w-72 text-left">Exercise</th>
                             <th colspan="2" class="p-2">Volume</th>
                             <th rowspan="2" class="p-2 w-32">Tempo<button type="button" class="tip-btn no-print" data-tip="tempo" aria-label="Tempo guide">i</button></th>
                             <th rowspan="2" class="p-2 w-28">Rest (sec)<button type="button" class="tip-btn no-print" data-tip="rest" aria-label="Rest guide">i</button></th>
@@ -349,6 +436,17 @@
         <option value="High"></option>
     </datalist>
 
+    <datalist id="cardio-options">
+        <option value="Treadmill"></option>
+        <option value="Exercise bike"></option>
+        <option value="Rowing machine"></option>
+        <option value="Elliptical / Cross trainer"></option>
+        <option value="Stair climber"></option>
+        <option value="Outdoor walk / run"></option>
+        <option value="Swimming"></option>
+        <option value="Skipping"></option>
+    </datalist>
+
     <!-- Shared tooltip (fixed-position so scrolling tables never clip it) -->
     <div id="tooltip" role="tooltip" class="no-print hidden fixed z-50 w-64 bg-slate-900 text-white text-xs rounded-md p-3 shadow-xl text-left pointer-events-none"></div>
 
@@ -365,6 +463,31 @@
             <div id="guide-body" class="text-sm text-slate-700 space-y-4"></div>
         </div>
     </dialog>
+
+    <!-- Session player -->
+    <div id="player" class="no-print" role="region" aria-label="Session player" hidden>
+        <div class="inner">
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" id="pl-show" class="min-w-0 text-left" title="Show this exercise on the sheet">
+                    <span id="pl-sec" class="block text-xs font-bold uppercase tracking-wide" style="color: var(--sec)"></span>
+                    <span id="pl-name" class="block text-lg sm:text-2xl font-bold truncate"></span>
+                    <span id="pl-step" class="block text-sm text-slate-300 truncate" aria-live="polite"></span>
+                </button>
+                <div id="pl-count" class="text-4xl sm:text-5xl font-bold tabular-nums" role="timer"></div>
+            </div>
+            <div id="pl-track"></div>
+            <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs sm:text-sm">
+                <div class="text-slate-300 min-w-0"><span id="pl-next" class="block truncate"></span><span id="pl-clock" class="tabular-nums"></span> <b id="pl-delta"></b></div>
+                <div class="flex gap-2">
+                    <button type="button" class="pl-btn" id="pl-prev" aria-label="Previous step">&#9198;&#xFE0E;</button>
+                    <button type="button" class="pl-btn" id="pl-pause">Pause</button>
+                    <button type="button" class="pl-btn" id="pl-skip" aria-label="Next step">&#9197;&#xFE0E;</button>
+                    <button type="button" class="pl-btn" id="pl-sound"></button>
+                    <button type="button" class="pl-btn" id="pl-stop">End</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
     <!-- Toast -->
     <div id="toast" class="no-print fixed left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm shadow-lg opacity-0 translate-y-2 transition-all pointer-events-none" style="bottom: calc(1rem + env(safe-area-inset-bottom));" aria-live="polite"></div>
@@ -423,6 +546,56 @@
         const intensityCell = `<td class="p-0 m-half" data-label="Intensity"><input type="text" class="text-center" placeholder="Low/Mod/High" aria-label="Intensity" list="intensity-options" autocomplete="off" autocapitalize="words"></td>`;
         const equipmentCell = `<td class="p-0 m-full" data-label="Equipment"><input type="text" placeholder="e.g. Dumbbells" aria-label="Equipment required" autocomplete="off" autocapitalize="sentences"></td>`;
 
+        // ---------- Cardio ----------
+        // key, label, placeholder, machines that show it ('*' = all; unknown activities show 'other')
+        const CARDIO_FIELDS = [
+            ['duration', 'Duration (min)', 'e.g. 10', '*'],
+            ['speed', 'Speed (km/h)', 'e.g. 6', 'treadmill other'],
+            ['incline', 'Incline (%)', 'e.g. 2', 'treadmill'],
+            ['split', 'Split (/500m)', 'e.g. 2:15', 'rower'],
+            ['damper', 'Damper (1-10)', 'e.g. 5', 'rower'],
+            ['stroke', 'Stroke rate (spm)', 'e.g. 24', 'rower'],
+            ['level', 'Resistance / level', 'e.g. 5', 'bike elliptical stairs other'],
+            ['cadence', 'Cadence (rpm)', 'e.g. 80', 'bike elliptical'],
+            ['steps', 'Steps / min', 'e.g. 60', 'stairs'],
+            ['distance', 'Distance (km)', 'e.g. 1.5', 'treadmill bike rower elliptical other'],
+            ['hr', 'Target HR (bpm)', 'e.g. 130 or 120-140', '*'],
+        ];
+        function cardioType(name) {
+            const n = name.toLowerCase();
+            if (/\brow|\berg\b/.test(n)) return 'rower';
+            if (/ellip|cross.?train/.test(n)) return 'elliptical';
+            if (/stair|step/.test(n)) return 'stairs';
+            if (/bike|cycl|spin/.test(n)) return 'bike';
+            if (/tread|incline/.test(n)) return 'treadmill';
+            return 'other';
+        }
+        const cardioText = (label, ph, attrs = '') => `<label class="cardio-field wide"><span>${label}</span><input type="text" placeholder="${ph}" autocomplete="off" ${attrs}></label>`;
+        // The order of the 7 un-keyed inputs matches the old cardio row (exercise, sets, reps, tempo, rest,
+        // intensity, equipment). The 4 hidden ones hold old values and keep later saved IDs from shifting.
+        const cardioCard = (section) => `
+            <div class="calc-row cardio-card" data-section="${section}">
+                <div class="cardio-head"><h3 class="font-semibold text-slate-600 uppercase text-xs tracking-wide">Cardio</h3>
+                    <span class="cardio-tools ml-auto"></span>
+                    <span class="text-xs text-slate-500">Time <b class="output-time text-sm text-blue-800">-</b></span></div>
+                <div class="cardio-grid">
+                    ${cardioText('Machine / activity', 'e.g. Treadmill', 'class="cardio-activity" list="cardio-options" autocapitalize="words"')}
+                    ${'<input type="hidden">'.repeat(4)}
+                    ${CARDIO_FIELDS.map(([key, label, ph, show]) => `
+                    <label class="cardio-field" data-show="${show}"><span>${label}</span><input ${key === 'duration' ? 'type="number" min="0" step="any"' : 'type="text"'} ${key === 'split' || key === 'hr' ? '' : 'inputmode="decimal"'} class="cardio-${key}" id="workout_cardio_${section}_${key}" data-field="${key}" placeholder="${ph}" autocomplete="off"></label>`).join('')}
+                    <label class="cardio-field"><span>Intensity</span><input type="text" placeholder="Low/Mod/High" list="intensity-options" autocomplete="off" autocapitalize="words"></label>
+                    ${cardioText('Notes', 'e.g. Build up gradually', 'autocapitalize="sentences"')}
+                </div>
+            </div>`;
+        function updateCardioFields() {
+            document.querySelectorAll('.cardio-card').forEach(card => {
+                const type = cardioType(card.querySelector('.cardio-activity').value);
+                card.querySelectorAll('[data-show]').forEach(f => {
+                    f.hidden = f.dataset.show !== '*' && !f.dataset.show.split(' ').includes(type);
+                });
+            });
+        }
+
         // Cell order must stay the same (saved data is keyed by input order)
         const standardRow = `
             <tr class="calc-row hover:bg-slate-50 transition-colors">
@@ -434,16 +607,19 @@
             </tr>`;
         const subHeader = (title) => `<tr><td colspan="8" class="bg-slate-100 font-semibold text-slate-600 uppercase text-xs tracking-wide py-1.5 px-3 text-left">${title}</td></tr>`;
         // On phones, empty rows fold away behind an "Add exercise" button
-        const addRow = `<tr class="add-row no-print"><td colspan="8"><button type="button" class="add-btn">+ Add exercise</button></td></tr>`;
+        const addRow = `<tr class="add-row no-print"><td colspan="8"><button type="button" class="add-btn">+ Add exercise</button><button type="button" class="add-btn paste-new" hidden>Paste as new exercise</button></td></tr>`;
         const group = (title, row, n) => subHeader(title) + row.repeat(n) + (n > 1 ? addRow : '');
 
-        document.querySelector('.warmup-body').innerHTML = group("Cardio", standardRow, 1) + group("Dynamic Stretching", standardRow, 4);
+        document.querySelector('#sec-warmup .table-scroll').insertAdjacentHTML('beforebegin', cardioCard('warmup'));
+        document.querySelector('.warmup-body').innerHTML = group("Dynamic Stretching", standardRow, 4);
         document.querySelector('.conditioning-body').innerHTML = group("Compound", conditioningRow, 4) + group("Isolation", conditioningRow, 4);
-        document.querySelector('.cooldown-body').innerHTML = group("Cardio", standardRow, 1) + group("Static Stretch", standardRow, 8);
+        document.querySelector('#sec-cooldown .table-scroll').insertAdjacentHTML('beforebegin', cardioCard('cooldown'));
+        document.querySelector('.cooldown-body').innerHTML = group("Static Stretch", standardRow, 8);
 
         // IDs are index-based; the order of inputs/selects must stay the same so existing saved data still loads.
         const allInputs = document.querySelectorAll('input, select');
-        allInputs.forEach((input, index) => {
+        // Keyed cardio fields have their own IDs, so they are left out of the numbering.
+        [...allInputs].filter(i => !i.dataset.field).forEach((input, index) => {
             if (!input.id && input.type !== 'file') input.id = 'workout_input_v2_' + index;
         });
         const dataInputs = [...allInputs].filter(i => i.type !== 'file');
@@ -478,6 +654,7 @@
         }
 
         function calculateTimes() {
+            updateCardioFields();
             const totals = { warmup: 0, conditioning: 0, cooldown: 0 };
 
             document.querySelectorAll('.calc-row').forEach(row => {
@@ -492,10 +669,14 @@
                 const tempoSum = (tempo.match(/(\d+(\.\d+)?|[Xx])/g) || [])
                     .reduce((sum, v) => sum + (v.toUpperCase() === 'X' ? 1 : parseFloat(v)), 0);
 
-                const rowSecs = (sets > 0 && reps > 0) ? ((tempoSum * reps) + rest) * sets : 0;
+                const isCardio = row.classList.contains('cardio-card');
+                const rowSecs = isCardio ? Math.max(0, parseFloat(row.querySelector('.cardio-duration').value) || 0) * 60
+                    : (sets > 0 && reps > 0) ? ((tempoSum * reps) + rest) * sets : 0;
                 output.textContent = formatTime(rowSecs);
+                row.plan = { secs: rowSecs, sets: isCardio ? 1 : sets, work: isCardio ? rowSecs : tempoSum * reps, rest: isCardio ? 0 : rest };
 
-                if (row.closest('.warmup-body')) totals.warmup += rowSecs;
+                if (isCardio) totals[row.dataset.section] += rowSecs;
+                else if (row.closest('.warmup-body')) totals.warmup += rowSecs;
                 else if (row.closest('.conditioning-body')) totals.conditioning += rowSecs;
                 else if (row.closest('.cooldown-body')) totals.cooldown += rowSecs;
             });
@@ -503,6 +684,7 @@
             const all = { ...totals, total: totals.warmup + totals.conditioning + totals.cooldown };
             for (const [k, v] of Object.entries(totals)) document.getElementById(`${k}-total`).textContent = formatTime(v);
             document.querySelectorAll('[data-sum]').forEach(el => { el.textContent = formatTime(all[el.dataset.sum]); });
+            planChanged();
         }
 
         // ---------- Phone: fold empty rows ----------
@@ -520,28 +702,13 @@
             return groups;
         }
         const GROUPS = getGroups();
-        function updateAddButton(g) {
-            if (g.add) g.add.style.display = g.rows.some(r => r.classList.contains('m-collapsed')) ? '' : 'none';
-        }
         function refreshCollapse() {
             GROUPS.forEach(g => {
                 let last = 0;
                 g.rows.forEach((r, i) => { if (rowHasData(r)) last = i; });
                 g.rows.forEach((r, i) => r.classList.toggle('m-collapsed', i > last));
-                updateAddButton(g);
             });
         }
-        GROUPS.forEach(g => {
-            g.add?.querySelector('button').addEventListener('click', () => {
-                const next = g.rows.find(r => r.classList.contains('m-collapsed'));
-                if (!next) return;
-                next.classList.remove('m-collapsed');
-                updateAddButton(g);
-                next.querySelector('input')?.focus({ preventScroll: true });
-                next.scrollIntoView({ block: 'center' });
-            });
-        });
-
         // ---------- Feedback ----------
         let toastTimer;
         function toast(msg) {
@@ -550,6 +717,18 @@
             el.classList.remove('opacity-0', 'translate-y-2');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(() => el.classList.add('opacity-0', 'translate-y-2'), 2200);
+        }
+        function toastUndo(msg, undo) {
+            toast(msg);
+            const el = document.getElementById('toast');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'ml-3 px-2 py-1 font-bold underline pointer-events-auto';
+            btn.textContent = 'Undo';
+            btn.addEventListener('click', () => { undo(); toast('Undone'); });
+            el.append(btn);
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.classList.add('opacity-0', 'translate-y-2'); btn.remove(); }, 8000);
         }
         // Two status labels: one under the title on phones, one in the desktop toolbar
         function setStatus(text, color) {
@@ -566,15 +745,17 @@
         }
 
         // ---------- Data management ----------
+        function bindInput(input) {
+            const saved = store.get(input.id);
+            if (input === dateInput) setDateValue(saved);
+            else if (saved !== null) input.value = saved;
+            const handler = () => { markSaved(store.set(input.id, input.value)); calculateTimes(); };
+            input.addEventListener('input', handler);
+            if (input.tagName === 'SELECT' || input === dateInput) input.addEventListener('change', handler);
+        }
         function initStorage() {
-            dataInputs.forEach(input => {
-                const saved = store.get(input.id);
-                if (input === dateInput) setDateValue(saved);
-                else if (saved !== null) input.value = saved;
-                const handler = () => { markSaved(store.set(input.id, input.value)); calculateTimes(); };
-                input.addEventListener('input', handler);
-                if (input.tagName === 'SELECT' || input === dateInput) input.addEventListener('change', handler);
-            });
+            dataInputs.forEach(bindInput);
+            restoreRowCounts(g => store.get(g.key));
             calculateTimes();
             refreshCollapse();
         }
@@ -584,6 +765,7 @@
         function exportJSON() {
             const data = {};
             dataInputs.forEach(input => { data[input.id] = input.value; });
+            GROUPS.forEach(g => { data[g.key] = String(g.count); });
             const date = dateInput.value.trim().replace(/[^\w-]+/g, '_');
             const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
             const a = document.createElement('a');
@@ -602,6 +784,9 @@
                 try {
                     const data = JSON.parse(e.target.result);
                     let count = 0;
+                    // Older files have no row counts, so they get the standard layout
+                    if (data && typeof data === 'object') endSession();
+                    if (Object.keys(data).some(k => k.startsWith('workout_'))) restoreRowCounts(g => data[g.key], true);
                     dataInputs.forEach(input => {
                         if (data[input.id] !== undefined) {
                             if (input === dateInput) setDateValue(data[input.id]);
@@ -624,8 +809,10 @@
 
         function resetPlan() {
             if (!confirm("Clear every field on this plan? Export first if you want a backup.")) return;
+            endSession();
             // Only remove this page's keys, not everything else stored on the site
             dataInputs.forEach(input => { store.remove(input.id); input.value = ''; });
+            GROUPS.forEach(g => { setCount(g, g.base); store.remove(g.key); });
             setDateValue('');
             calculateTimes();
             refreshCollapse();
@@ -652,6 +839,12 @@
             }
             const td = e.target.closest('td');
             const row = e.target.closest('.calc-row');
+            if (row?.classList.contains('cardio-card')) {
+                e.preventDefault();
+                const fields = [...row.querySelectorAll('input')].filter(i => i.offsetParent !== null);
+                fields[fields.indexOf(e.target) + (e.shiftKey ? -1 : 1)]?.focus();
+                return;
+            }
             if (!td || !row) return;
             e.preventDefault();
             const rows = [...row.closest('tbody').querySelectorAll('.calc-row')];
@@ -720,7 +913,406 @@
         }
         window.addEventListener('scroll', () => { if (!tabTick) { tabTick = true; requestAnimationFrame(updateActiveTab); } }, { passive: true });
 
+        // ---------- Copy / paste rows ----------
+        // Fields are matched by name because Conditioning has a different column order.
+        // Cardio has different fields, so it only pastes into cardio.
+        let copied = null;
+        const rowKind = (row) => row.classList.contains('cardio-card') ? 'cardio' : 'exercise';
+        const rowFields = (row) => [...row.querySelectorAll('input:not([type=hidden]), select')].map((el, i) =>
+            [rowKind(row) === 'cardio' ? i : el.closest('td').dataset.label, el]);
+        const readRow = (row) => Object.fromEntries(rowFields(row).map(([k, el]) => [k, el.value]));
+        function writeRow(row, values) {
+            rowFields(row).forEach(([k, el]) => {
+                el.value = values[k] ?? '';
+                el.dispatchEvent(new Event('input', { bubbles: true })); // saves and recalculates
+            });
+        }
+        function updatePasteButtons() {
+            document.querySelectorAll('.paste-row').forEach(b => {
+                const row = b.closest('.calc-row');
+                b.hidden = !copied || copied.kind !== rowKind(row) || row === copied.row;
+            });
+            document.querySelectorAll('.paste-new').forEach(b => { b.hidden = copied?.kind !== 'exercise'; });
+        }
+        function copyRow(row) {
+            if (!rowFields(row).some(([, el]) => el.value.trim())) return toast('This row is empty');
+            copied?.row?.classList.remove('is-copied');
+            copied = { kind: rowKind(row), values: readRow(row), row };
+            row.classList.add('is-copied');
+            updatePasteButtons();
+            toast(copied.kind === 'cardio' ? 'Cardio copied. Paste it into the other cardio card' : 'Row copied. Press Paste on another row');
+        }
+        function pasteRow(row) {
+            if (!copied || copied.kind !== rowKind(row)) return;
+            const before = readRow(row);
+            writeRow(row, copied.values);
+            toastUndo('Row pasted', () => writeRow(row, before));
+        }
+        const ICON = (d) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+        function attachTools(row) {
+            const tools = document.createElement('div');
+            tools.className = 'row-tools no-print';
+            tools.innerHTML = `
+                <button type="button" class="copy-row" title="Copy row" aria-label="Copy row">${ICON('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>')}<span>Copy</span></button>
+                <button type="button" class="paste-row" title="Paste row" aria-label="Paste row" hidden>${ICON('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 10v7m-3-3 3 3 3-3"/>')}<span>Paste</span></button>`;
+            (row.querySelector('.cardio-tools') || row.cells[0]).append(tools);
+            tools.querySelector('.copy-row').addEventListener('click', () => copyRow(row));
+            tools.querySelector('.paste-row').addEventListener('click', () => pasteRow(row));
+            if (rowKind(row) === 'cardio') return;
+            const del = document.createElement('button');
+            del.type = 'button'; del.className = 'delete-row'; del.title = 'Delete row';
+            del.setAttribute('aria-label', 'Delete row');
+            del.innerHTML = ICON('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>');
+            del.addEventListener('click', () => deleteRow(row));
+            tools.append(del);
+        }
+        document.querySelectorAll('.calc-row').forEach(attachTools);
+
+        // ---------- Add / delete rows ----------
+        // Each group is a list of slots. The built-in slots keep their original saved IDs, so deleting
+        // moves the values below up by one and drops the last slot. Added slots have their own IDs.
+        const MAX_ROWS = 50;
+        ['warmup', 'compound', 'isolation', 'cooldown'].forEach((name, i) => {
+            const g = GROUPS[i];
+            g.key = 'workout_rows_' + name;
+            g.base = g.count = g.rows.length;
+            g.template = name === 'compound' || name === 'isolation' ? conditioningRow : standardRow;
+        });
+        function appendSlot(g) {
+            const n = g.rows.length;
+            g.add.insertAdjacentHTML('beforebegin', g.template);
+            const row = g.add.previousElementSibling;
+            rowFields(row).forEach(([label, el]) => {
+                el.id = `${g.key}_${n}_${label.toLowerCase().replace(/\W+/g, '')}`;
+                el.setAttribute('enterkeyhint', 'next');
+                dataInputs.push(el);
+                bindInput(el);
+            });
+            dataInputs.sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+            attachTools(row);
+            g.rows.push(row);
+        }
+        function setCount(g, n) {
+            while (g.rows.length < n) appendSlot(g);
+            for (let i = g.rows.length - 1; i >= n; i--) {
+                const row = g.rows[i];
+                if (copied?.row === row) { row.classList.remove('is-copied'); copied.row = null; }
+                rowFields(row).forEach(([, el]) => {
+                    el.value = '';
+                    store.remove(el.id);
+                    if (i >= g.base) dataInputs.splice(dataInputs.indexOf(el), 1);
+                });
+                if (i >= g.base) { row.remove(); g.rows.pop(); }
+            }
+            g.rows.forEach((r, i) => r.classList.toggle('row-removed', i >= n));
+            g.count = n;
+            const ok = store.set(g.key, String(n));
+            calculateTimes();
+            updatePasteButtons();
+            return ok;
+        }
+        function restoreRowCounts(read, force) {
+            GROUPS.forEach(g => {
+                const v = parseInt(read(g), 10);
+                const n = Number.isNaN(v) ? g.base : Math.min(MAX_ROWS, Math.max(1, v));
+                if (force || n !== g.base) setCount(g, n);
+            });
+        }
+        // Next row to fill: a folded one on phones, otherwise a brand new one
+        function addRowTo(g) {
+            let row = isPhone() ? g.rows.slice(0, g.count).find(r => r.classList.contains('m-collapsed')) : null;
+            if (!row) {
+                if (g.count >= MAX_ROWS) { toast(`${MAX_ROWS} rows is the maximum`); return null; }
+                markSaved(setCount(g, g.count + 1));
+                row = g.rows[g.count - 1];
+            }
+            row.classList.remove('m-collapsed');
+            return row;
+        }
+        function unmarkCopied(g) { // values move between slots, so the outline would point at the wrong row
+            if (copied && g.rows.includes(copied.row)) { copied.row.classList.remove('is-copied'); copied.row = null; }
+        }
+        function deleteRow(row) {
+            const g = GROUPS.find(x => x.rows.includes(row));
+            const at = g.rows.indexOf(row), before = readRow(row), only = g.count === 1;
+            unmarkCopied(g);
+            if (only) writeRow(row, {});
+            else {
+                for (let i = at; i < g.count - 1; i++) writeRow(g.rows[i], readRow(g.rows[i + 1]));
+                markSaved(setCount(g, g.count - 1));
+            }
+            refreshCollapse();
+            updatePasteButtons();
+            toastUndo(only ? 'Row cleared' : 'Row deleted', () => {
+                unmarkCopied(g);
+                if (!only) {
+                    setCount(g, g.count + 1);
+                    for (let i = g.count - 1; i > at; i--) writeRow(g.rows[i], readRow(g.rows[i - 1]));
+                }
+                writeRow(g.rows[at], before);
+                refreshCollapse();
+                updatePasteButtons();
+            });
+        }
+        GROUPS.forEach(g => g.add.querySelector('button').addEventListener('click', () => {
+            const row = addRowTo(g);
+            if (!row) return;
+            row.querySelector('input').focus({ preventScroll: true });
+            row.scrollIntoView({ block: 'center' });
+        }));
+        GROUPS.forEach(g => g.add?.querySelector('.paste-new').addEventListener('click', () => {
+            if (!copied) return;
+            const row = g.rows.slice(0, g.count).find(r => !rowHasData(r)) || addRowTo(g);
+            if (!row) return;
+            g.rows.slice(0, g.rows.indexOf(row) + 1).forEach(r => r.classList.remove('m-collapsed'));
+            pasteRow(row);
+            row.scrollIntoView({ block: 'center' });
+        }));
+
+        // ---------- Session player ----------
+        // Runs off timestamps, so a locked phone or a reload keeps the right place.
+        // Place in the plan = clock + offset + shift. offset: the trainer skipped or went back (shown as
+        // ahead/behind). shift: the plan was edited mid-session (keeps the client on the same step).
+        const RUN_KEY = 'workout_session_run';
+        const SECTIONS = { 'sec-warmup': ['Warm Up', '#facc15'], 'sec-conditioning': ['Conditioning', '#60a5fa'], 'sec-cooldown': ['Cool Down', '#4ade80'] };
+        const $ = (id) => document.getElementById(id);
+        let run = null, steps = [], trackBlocks = [], planSecs = 0, lastStep = null, lastTick = null, ticker, refreshTimer, wake = null, audio = null;
+        let sound = store.get('workout_session_sound') !== 'off';
+
+        const clockText = (t) => {
+            t = Math.max(0, Math.floor(t));
+            const h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sec = String(t % 60).padStart(2, '0');
+            return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+        };
+        const rowName = (row) => row.querySelector('input').value.trim() || 'Exercise';
+        function buildSteps() {
+            const out = [];
+            let t = 0;
+            document.querySelectorAll('.calc-row').forEach(row => {
+                const p = row.plan;
+                if (!p?.secs) return;
+                const push = (kind, set, secs) => { if (secs > 0) { out.push({ row, kind, set, start: t, secs }); t += secs; } };
+                if (p.sets > 100) return push('work', 0, p.secs);
+                for (let i = 0; i < p.sets; i++) {
+                    const part = Math.min(1, p.sets - i); // 2.5 sets: the last one is half length
+                    push('work', i + 1, p.work * part);
+                    push('rest', i + 1, p.rest * part);
+                }
+            });
+            steps = out;
+            planSecs = t;
+        }
+        const clockNow = () => run.done ?? ((run.pausedAt ?? Date.now()) - run.startedAt) / 1000;
+        const place = () => Math.max(0, clockNow() + run.offset + run.shift);
+        const stepAt = (t) => steps.find(x => t < x.start + x.secs);
+        const saveRun = () => store.set(RUN_KEY, JSON.stringify(run));
+
+        function beep(freq, secs) {
+            if (!sound || !audio) return;
+            try {
+                const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+                o.frequency.value = freq;
+                g.gain.setValueAtTime(0.25, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + secs);
+                o.connect(g); g.connect(audio.destination);
+                o.start(t); o.stop(t + secs);
+            } catch {}
+        }
+        function unlockAudio() { // browsers only allow sound after a tap
+            try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+        }
+        async function keepAwake() {
+            if (!run || run.done != null || wake || document.hidden) return;
+            try {
+                const lock = await navigator.wakeLock.request('screen');
+                if (!run) return lock.release();
+                wake = lock;
+                lock.addEventListener('release', () => { if (wake === lock) wake = null; });
+            } catch {}
+        }
+        function drawTrack() {
+            const blocks = [];
+            steps.forEach(x => { const b = blocks[blocks.length - 1]; if (b?.row === x.row) b.secs += x.secs; else blocks.push({ row: x.row, start: x.start, secs: x.secs }); });
+            $('pl-track').replaceChildren(...blocks.map(b => {
+                const el = document.createElement('i');
+                el.style.flexGrow = b.secs;
+                el.style.background = SECTIONS[b.row.closest('section').id][1];
+                el.title = rowName(b.row);
+                el.addEventListener('click', () => goTo(b.start));
+                b.el = el;
+                return el;
+            }));
+            const mark = document.createElement('span');
+            mark.id = 'pl-mark';
+            $('pl-track').append(mark);
+            trackBlocks = blocks;
+        }
+        function showRow() {
+            const el = document.activeElement;
+            if (el && /INPUT|SELECT/.test(el.tagName)) return; // don't move the page while someone is typing
+            lastStep?.row?.scrollIntoView({ block: 'center' });
+        }
+        function openPlayer() {
+            buildSteps();
+            drawTrack();
+            lastStep = null;
+            $('player').hidden = false;
+            $('start-session').hidden = true;
+            document.body.classList.add('in-session');
+            clearInterval(ticker);
+            ticker = setInterval(tick, 200);
+            keepAwake();
+            tick();
+        }
+        function startSession() {
+            calculateTimes();
+            buildSteps();
+            if (!steps.length) return toast('Fill in an exercise (sets, reps, tempo) or a cardio time first');
+            unlockAudio();
+            const untimed = [...document.querySelectorAll('.calc-row')].filter(r => !r.plan?.secs && rowFields(r).some(([, e]) => e.value.trim())).length;
+            run = { startedAt: Date.now(), pausedAt: null, offset: 0, shift: 0 };
+            saveRun();
+            openPlayer();
+            beep(880, 0.4);
+            if (untimed) toast(`${untimed} exercise${untimed > 1 ? 's have' : ' has'} no time and will be skipped`);
+        }
+        function endSession() {
+            run = null;
+            store.remove(RUN_KEY);
+            clearInterval(ticker);
+            clearTimeout(refreshTimer);
+            wake?.release().catch(() => {});
+            wake = null;
+            $('player').hidden = true;
+            $('start-session').hidden = false;
+            document.body.classList.remove('in-session');
+            document.querySelectorAll('.is-now, .is-done').forEach(r => r.classList.remove('is-now', 'is-done'));
+            lastStep = null;
+        }
+        function goTo(t) {
+            if (!run) return;
+            if (run.done != null) { // reopen a finished session, leaving out the time since it finished
+                run.startedAt = Date.now() - run.done * 1000;
+                run.pausedAt = null;
+                delete run.done;
+                keepAwake();
+            }
+            run.offset = t - clockNow() - run.shift;
+            saveRun();
+            tick();
+        }
+        // Edits are picked up after a short pause in typing, staying on the same exercise and set
+        function planChanged() {
+            if (!run) return;
+            clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(refreshPlan, 800);
+        }
+        function refreshPlan() {
+            if (!run || run.done != null) return;
+            const t = place(), cur = stepAt(t);
+            buildSteps();
+            if (!steps.length) { endSession(); return toast('Session ended: nothing left in the plan'); }
+            const same = cur && (steps.find(x => x.row === cur.row && x.kind === cur.kind && x.set === cur.set) || steps.find(x => x.row === cur.row));
+            if (same) run.shift += same.start + Math.min(t - cur.start, same.secs - 0.1) - t;
+            saveRun();
+            drawTrack();
+            lastStep = null;
+            tick(false);
+        }
+        function tick(announce = true) {
+            if (!run) return;
+            const t = place(), cur = stepAt(t);
+            if (!cur && run.done == null) {
+                // Finished while the page was asleep: count only up to the planned end
+                run.done = Math.max(0, clockNow() - (t - planSecs));
+                saveRun();
+                beep(1046, 1);
+                wake?.release().catch(() => {});
+            }
+            const changed = cur !== lastStep;
+            if (changed) {
+                const newRow = cur?.row !== lastStep?.row;
+                if (cur && lastStep && announce) beep(cur.kind === 'rest' ? 523 : 880, 0.4);
+                lastStep = cur ?? null;
+                const now = cur ? cur.start : Infinity;
+                document.querySelectorAll('.calc-row').forEach(r => {
+                    const b = trackBlocks.find(x => x.row === r);
+                    r.classList.toggle('is-now', !!cur && r === cur.row);
+                    r.classList.toggle('is-done', !!b && b.start + b.secs <= now + 1e-6);
+                });
+                if (newRow && cur) showRow();
+            }
+            const paused = run.pausedAt != null;
+            $('pl-pause').textContent = run.done != null ? 'Restart' : paused ? 'Resume' : 'Pause';
+            $('pl-skip').disabled = !cur;
+            $('pl-sound').textContent = sound ? 'Sound on' : 'Sound off';
+            $('pl-sound').setAttribute('aria-pressed', sound);
+            const late = run.offset;
+            $('pl-delta').textContent = Math.abs(late) < 1 ? '' : `· ${clockText(Math.abs(late))} ${late > 0 ? 'ahead of plan' : 'behind plan'}`;
+            $('pl-delta').style.color = late > 0 ? '#4ade80' : '#fbbf24';
+            const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+            const block = cur && trackBlocks.find(b => b.row === cur.row);
+            $('pl-mark').style.left = block ? `${block.el.offsetLeft + block.el.offsetWidth * (t - block.start) / block.secs}px` : '100%';
+            if (!cur) {
+                $('player').style.setProperty('--sec', '#4ade80');
+                put('pl-sec', 'Finished'); put('pl-name', 'Session complete'); put('pl-step', 'Great work!');
+                put('pl-count', clockText(run.done)); put('pl-next', ''); put('pl-clock', `Planned ${clockText(planSecs)}`);
+                return;
+            }
+            const [secName, color] = SECTIONS[cur.row.closest('section').id];
+            const left = Math.ceil(cur.start + cur.secs - t), p = cur.row.plan;
+            $('player').style.setProperty('--sec', color);
+            put('pl-sec', secName + (paused ? ' · paused' : ''));
+            put('pl-name', rowName(cur.row));
+            const cardio = cur.row.classList.contains('cardio-card');
+            const val = (sel) => cur.row.querySelector(sel)?.value;
+            const detail = cardio
+                ? [...cur.row.querySelectorAll('.cardio-field:not([hidden])')].filter(f => f.querySelector('input').dataset.field && f.querySelector('input').dataset.field !== 'duration' && f.querySelector('input').value)
+                    .map(f => `${f.querySelector('span').textContent} ${f.querySelector('input').value}`).join(' · ') || 'Cardio'
+                : cur.kind === 'rest' ? `Rest after set ${cur.set} of ${Math.ceil(p.sets)}`
+                : `${cur.set ? `Set ${cur.set} of ${Math.ceil(p.sets)}` : `${p.sets} sets`} · ${val('.input-reps')} reps${val('.input-tempo') ? ` · tempo ${val('.input-tempo')}` : ''}`;
+            put('pl-step', detail);
+            put('pl-count', clockText(left));
+            const next = steps[steps.indexOf(cur) + 1];
+            put('pl-next', 'Next: ' + (!next ? 'finish' : next.kind === 'rest' ? `rest ${formatTime(next.secs)}` : rowName(next.row) + (next.set && next.row.plan.sets > 1 ? `, set ${next.set}` : '')));
+            const end = new Date(Date.now() + (planSecs - t) * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            put('pl-clock', `${clockText(clockNow())} elapsed · ${clockText(planSecs - t)} left · ends ${end}`);
+            const key = `${cur.start}:${left}`;
+            if (left <= 3 && left > 0 && !paused && key !== lastTick) beep(660, 0.08);
+            lastTick = key;
+        }
+        $('pl-show').addEventListener('click', () => lastStep?.row.scrollIntoView({ block: 'center' }));
+        $('pl-pause').addEventListener('click', () => {
+            unlockAudio();
+            if (run.done != null) return startSession();
+            if (run.pausedAt != null) { run.startedAt += Date.now() - run.pausedAt; run.pausedAt = null; }
+            else run.pausedAt = Date.now();
+            saveRun();
+            tick();
+        });
+        $('pl-skip').addEventListener('click', () => { const c = stepAt(place()); if (c) goTo(c.start + c.secs); });
+        $('pl-prev').addEventListener('click', () => { // restart this step, or go back one if it only just began
+            const t = place(), i = steps.indexOf(stepAt(t));
+            if (i < 0) return goTo(steps[steps.length - 1].start);
+            goTo(t - steps[i].start > 3 || i === 0 ? steps[i].start : steps[i - 1].start);
+        });
+        $('pl-sound').addEventListener('click', () => { unlockAudio(); sound = !sound; store.set('workout_session_sound', sound ? 'on' : 'off'); beep(880, 0.2); tick(); });
+        $('pl-stop').addEventListener('click', () => { if (run.done != null || confirm('End this session?')) endSession(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) { keepAwake(); tick(); } });
+        document.addEventListener('pointerdown', () => { if (run) unlockAudio(); }); // sound after a reload
+        function resumeSession() {
+            try {
+                const r = JSON.parse(store.get(RUN_KEY));
+                const fresh = r && [r.startedAt, r.offset, r.shift].every(Number.isFinite) && Date.now() - r.startedAt < 12 * 3600e3;
+                buildSteps();
+                if (!fresh || !steps.length) return store.remove(RUN_KEY);
+                run = r;
+                openPlayer();
+            } catch { store.remove(RUN_KEY); }
+        }
+
         initStorage();
+        resumeSession();
         updateActiveTab();
     </script>
 </body>
