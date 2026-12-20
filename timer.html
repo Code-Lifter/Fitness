@@ -102,6 +102,7 @@
                             <option value="0,20,0,10,8">Tabata (20s / 10s) x 8</option>
                             <option value="0,30,0,30,10">HIIT Sprints (30s / 30s) x 10</option>
                             <option value="0,45,0,15,10">EMOM-style (45s / 15s) x 10</option>
+                            <option value="0,20,2,0,3,120">1-Minute Cardio (20s / 2m) x 3</option>
                             <option value="3,0,1,0,12">Boxing Rounds (3m / 1m) x 12</option>
                             <option value="4,0,3,0,4">4x4 VO2 Max (4m / 3m) x 4</option>
                         </optgroup>
@@ -250,16 +251,27 @@
     }
 
     inputs.forEach(input => input.addEventListener('input', calculateTotalIdleTime));
+    document.getElementById('warmup-input').addEventListener('input', () => { ownWarmup = null; }); // typed by hand: keep it
 
     // Handle Dropdown Presets
     presetSelector.addEventListener('change', function(e) {
         if (e.target.value) {
             const values = e.target.value.split(',').map(Number);
-            applyPreset(values[0], values[1], values[2], values[3], values[4]);
+            applyPreset(...values);
         }
     });
 
-    function applyPreset(wm, ws, rm, rs, loops) {
+    // A preset can set its own warmup (6th value). The next preset without one puts yours back.
+    let ownWarmup = null;
+    function applyPreset(wm, ws, rm, rs, loops, warmup) {
+        const warmupInput = document.getElementById('warmup-input');
+        if (warmup !== undefined) {
+            ownWarmup ??= warmupInput.value;
+            warmupInput.value = warmup;
+        } else if (ownWarmup !== null) {
+            warmupInput.value = ownWarmup;
+            ownWarmup = null;
+        }
         document.getElementById('w-m').value = wm;
         document.getElementById('w-s').value = ws;
         document.getElementById('r-m').value = rm;
@@ -329,7 +341,8 @@
                 calculateTotalIdleTime();
             } else if (state === 'WARMUP') {
                 setTheme('warmup');
-                statusLabel.innerText = "GET READY";
+                const longWarmup = (parseInt(document.getElementById('warmup-input').value) || 0) > 15;
+                statusLabel.innerText = longWarmup ? "WARM UP" : "GET READY";
                 loopDisplay.innerText = "Starting in...";
                 loopDisplay.className = "bg-yellow-900/30 border border-yellow-500/50 text-yellow-400 text-xs font-bold uppercase tracking-widest px-4 py-1.5 rounded-full mb-6 transition-colors";
                 setRunningBtnState();
