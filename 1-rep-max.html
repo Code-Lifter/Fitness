@@ -309,7 +309,7 @@
                     </div>
 
                     <!-- Boxes stay in place; their labels flip when Start Position is Bottom -->
-                    <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-800">
+                    <div class="grid grid-cols-2 items-end gap-3 pt-4 border-t border-slate-800">
                         <div>
                             <label id="t-label-C" class="block text-slate-400 text-[10px] font-bold uppercase tracking-widest mb-1.5"></label>
                             <div id="t-seg-C" class="flex bg-slate-950 rounded-lg p-0.5 border border-slate-700 h-9 gap-0.5"></div>
@@ -1044,15 +1044,15 @@
     const T_LABELS = {
         Top: {
             C: ['↓', 'Concentric (Down)'],
-            T: ['—', 'Pause (contracted)'],
+            T: ['—', 'Pause (Down)'],
             E: ['↑', 'Eccentric (Up)'],
-            B: ['—', 'Pause (stretched)']
+            B: ['—', 'Pause (Up)']
         },
         Bottom: {
             C: ['↑', 'Concentric (Up)'],
-            T: ['—', 'Pause (contracted)'],
+            T: ['—', 'Pause (Up)'],
             E: ['↓', 'Eccentric (Down)'],
-            B: ['—', 'Pause (stretched)']
+            B: ['—', 'Pause (Down)']
         }
     };
 
@@ -1172,10 +1172,14 @@
         const tp = tSettings.tempo;
         tSegment('t-seg-start', ['Top', 'Bottom'], tSettings.startPos, v => { tSettings.startPos = v; tSave(); tIdle(); });
         tSegment('t-seg-prep', [0, 3, 5, 10], tSettings.prepTime, v => { tSettings.prepTime = v; tSave(); }, v => v === 0 ? 'Off' : v + 's');
-        tSegment('t-seg-E', [1, 2, 3, 4, 5, 6], tp.E, v => tSetTempo('E', v));
-        tSegment('t-seg-B', [0, 1, 2, 3, 4], tp.B, v => tSetTempo('B', v));
-        tSegment('t-seg-C', ['X', 1, 2, 3, 4, 5], tp.C, v => tSetTempo('C', v));
-        tSegment('t-seg-T', [0, 1, 2, 3, 4], tp.T, v => tSetTempo('T', v));
+        // Same choices everywhere. X = as fast as possible; on a pause that means no pause, which is
+        // saved as 0 so presets, saved tempos and the standalone tempo page keep working.
+        const moves = ['X', 1, 2, 3, 4, 5, 6], pauses = [0, 1, 2, 3, 4, 5, 6];
+        const pauseText = v => v === 0 ? 'X' : v;
+        tSegment('t-seg-E', moves, tp.E, v => tSetTempo('E', v));
+        tSegment('t-seg-B', pauses, tp.B, v => tSetTempo('B', v), pauseText);
+        tSegment('t-seg-C', moves, tp.C, v => tSetTempo('C', v));
+        tSegment('t-seg-T', pauses, tp.T, v => tSetTempo('T', v), pauseText);
         tEl('t-summary').textContent = `${tp.E}-${tp.B}-${tp.C}-${tp.T}`;
         // The rep-max table assumes roughly self-paced reps; 'X' (explosive) counts as 0s
         const repSecs = [tp.E, tp.B, tp.C, tp.T].reduce((sum, v) => sum + (v === 'X' ? 0 : Number(v) || 0), 0);
